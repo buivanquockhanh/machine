@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="showroom">
+  <title>Trạm Trung Gian Kết Nối Teachable Machine & Phần Cứng — STEM AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Showroom) */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --primary-hover: #0058b0;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --error-container: #fdebec;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #248a3d;
+      --positive-container: #e6f4ea;
+      --warning: #b25000;
+      --warning-container: #fff4e5;
+      --focus: #006bd6;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Hardware & Canvas visualization tokens */
+      --canvas-bg: #111318;
+      --canvas-surface: #1b1f27;
+      --canvas-grid: #272d38;
+      --canvas-ink: #f5f5f7;
+      --canvas-muted: #98a0ad;
+      --pose-joint: #30d158;
+      --pose-limb: #3898ff;
+      --lamp-glow: #ffd60a;
+      --lamp-core: #ff9f0a;
+      --lamp-off: #c7c7cc;
+      --door-leaf: #8c6239;
+      --door-trim: #5c3d1e;
+      --door-frame: #3a3a3c;
+      --relay-coil: #6e6e73;
+      --fan-blade: #006bd6;
+
+      /* Fonts */
+      --font-headline: 'Inter Tight', 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Type Scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --small-size: 0.8125rem;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --headline-tracking: -0.02em;
+      --figure-tracking: -0.025em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --focus-ring: 0 0 0 3px rgb(0 107 214 / 0.28);
+      --seg-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+      --thumb-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+      --hud-bg: rgb(17 19 24 / 0.78);
+      --hud-bg-strong: rgb(17 19 24 / 0.84);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-lg) var(--space-sm);
+    }
+    .eyebrow {
+      display: inline-block;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--small-size);
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+    }
+    .headline-stack h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.1;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: var(--space-sm) auto 0;
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+    }
+
+    .tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+    .tile-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .tile-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .tile-subtitle {
+      font-size: var(--small-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--small-size);
+      font-weight: 500;
+      min-height: 44px;
+      padding: 0 var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-container-high); }
+    .btn-subtle {
+      background: var(--background);
+      color: var(--on-surface);
+      box-shadow: inset 0 0 0 1px var(--outline);
+    }
+    .btn-subtle:hover:not(:disabled) { background: var(--surface-container); }
+    .btn-danger {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .btn-danger:hover:not(:disabled) { background: var(--error); color: var(--on-error); }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 var(--space-md);
+      font-size: var(--label-size);
+    }
+    .btn-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--small-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .input-pill, .select-pill {
+      height: 44px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      width: 100%;
+    }
+    .input-mono {
+      font-family: var(--font-mono);
+      font-size: var(--small-size);
+    }
+    .select-pill {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .input-pill:focus, .select-pill:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+    .input-pill.is-error {
+      border-color: var(--error);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .chip.is-positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .chip.is-warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .chip.is-error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .chip.is-neutral {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+    }
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 38px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: var(--small-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .seg-btn:hover { color: var(--on-surface); }
+    .seg-btn.is-active {
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      box-shadow: var(--seg-shadow);
+    }
+
+    .model-bar-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .model-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .inline-msg {
+      margin-top: var(--space-sm);
+      font-size: var(--small-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .inline-msg.is-error { color: var(--error); font-weight: 500; }
+    .inline-msg.is-success { color: var(--positive); font-weight: 500; }
+
+    .bento-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .bento-col {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .preview-stage {
+      position: relative;
+      background: var(--canvas-bg);
+      border-radius: var(--rounded-md);
+      overflow: hidden;
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #live-video {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #preview-canvas {
+      display: block;
+      width: 100%;
+      height: 320px;
+    }
+    .hud-overlay {
+      position: absolute;
+      inset: var(--space-sm);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .hud-pill {
+      background: var(--hud-bg);
+      color: var(--canvas-ink);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      backdrop-filter: blur(6px);
+    }
+    .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .hud-prediction {
+      background: var(--hud-bg-strong);
+      color: var(--canvas-ink);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-md);
+      font-size: var(--small-size);
+      font-weight: 500;
+    }
+    .hud-prediction strong {
+      color: var(--pose-joint);
+      font-family: var(--font-mono);
+    }
+
+    .sim-triggers-wrap {
+      margin-top: var(--space-md);
+    }
+    .sim-triggers-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .sim-triggers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .trigger-pill {
+      min-height: 40px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--small-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      box-shadow: inset 0 0 0 1px var(--outline);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .trigger-pill:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .trigger-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: none;
+    }
+
+    .threshold-box {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 86px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 6px;
+      cursor: pointer;
+    }
+    .stability-track {
+      margin-top: var(--space-sm);
+      grid-column: 1 / -1;
+    }
+    .stability-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .bar-bg {
+      height: 8px;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded);
+      transition: width var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .class-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .class-row {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      transition: box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .class-row.is-triggered {
+      box-shadow: inset 0 0 0 2px var(--positive);
+    }
+    .class-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .class-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .class-name {
+      font-weight: 600;
+      font-size: var(--small-size);
+      color: var(--on-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .class-pct {
+      font-family: var(--font-mono);
+      font-size: var(--small-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .prob-track {
+      position: relative;
+      height: 10px;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .prob-fill {
+      height: 100%;
+      border-radius: var(--rounded);
+      transition: width var(--dur-micro) var(--ease-out);
+    }
+    .prob-threshold-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--on-surface);
+      opacity: 0.45;
+    }
+    .map-select {
+      height: 36px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      padding: 0 var(--space-lg) 0 var(--space-sm);
+      cursor: pointer;
+    }
+    .add-class-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .conn-panel {
+      display: grid;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .conn-panel.is-hidden { display: none; }
+    .conn-row-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .conn-ip-row {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .conn-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--surface-container-high);
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-short) var(--ease-in-out);
+    }
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--background);
+      border-radius: 50%;
+      transition: transform var(--dur-short) var(--ease-in-out);
+      box-shadow: var(--thumb-shadow);
+    }
+    .switch input:checked + .switch-slider { background-color: var(--primary); }
+    .switch input:checked + .switch-slider::before { transform: translateX(18px); }
+
+    .hw-stage {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .hw-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 210px;
+    }
+    .hw-door-leaf {
+      transition: transform var(--dur-long) var(--ease-out);
+      transform-origin: 76px 145px;
+    }
+    .hw-door-leaf.is-open {
+      transform: scaleX(0.32) skewY(-18deg);
+    }
+    .hw-lamp-cone {
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    @keyframes spinFan {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .hw-fan-rotor {
+      transform-origin: 410px 92px;
+    }
+    .hw-fan-rotor.is-spinning {
+      animation: spinFan 0.8s linear infinite;
+    }
+
+    .hw-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .hw-device-card {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+    .hw-device-card.is-on {
+      box-shadow: inset 0 0 0 2px var(--positive);
+    }
+    .hw-device-name {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .hw-device-state {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      color: var(--on-surface);
+    }
+    .hw-device-meta {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .hw-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--space-md);
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .log-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .log-list {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm);
+      max-height: 270px;
+      min-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .log-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: baseline;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--space-sm);
+      font-size: var(--label-size);
+      line-height: 1.45;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .log-item:last-child { border-bottom: 0; }
+    .log-time {
+      font-family: var(--font-mono);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .log-body {
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+    .log-tag {
+      display: inline-block;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--rounded);
+      margin-right: var(--space-xs);
+      font-size: 0.7rem;
+    }
+    .log-tag.ai { background: var(--primary-container); color: var(--on-primary-container); }
+    .log-tag.conn { background: var(--positive-container); color: var(--positive); }
+    .log-tag.warn { background: var(--warning-container); color: var(--warning); }
+    .log-tag.err { background: var(--error-container); color: var(--error); }
+    .log-cmd {
+      font-family: var(--font-mono);
+      background: var(--surface-container-low);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .log-empty {
+      text-align: center;
+      padding: var(--space-xl) var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--small-size);
+    }
+
+    .bottom-bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .code-pre {
+      background: var(--canvas-bg);
+      color: var(--canvas-ink);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      line-height: 1.55;
+      padding: var(--space-md);
+      border-radius: var(--rounded-md);
+      overflow-x: auto;
+      margin: var(--space-md) 0 0;
+      max-height: 310px;
+    }
+    .guide-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      font-size: var(--small-size);
+      color: var(--on-surface);
+    }
+    .source-note {
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 500px) {
+      .class-row { grid-template-columns: minmax(0, 1fr); }
+      .threshold-box { grid-template-columns: minmax(0, 1fr); }
+      .hw-cards { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 960px) {
+      .bento-workspace,
+      .bottom-bento { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .tile { padding: var(--space-md); }
+      .model-bar-grid,
+      .conn-row-2,
+      .conn-ip-row,
+      .hw-cards { grid-template-columns: minmax(0, 1fr); }
+      #preview-canvas { height: 250px; }
+      .preview-stage { min-height: 250px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="headline-stack">
+      <span class="eyebrow">Trạm Thực Hành AI &amp; IoT · Dành cho học sinh THPT</span>
+      <h1>Trạm Trung Gian Kết Nối Teachable Machine &amp; Phần Cứng</h1>
+      <p class="lede">
+        Dán đường link mô hình vừa huấn luyện từ Teachable Machine, chạy suy luận thực qua Camera, Mic hoặc Tư thế, và truyền lệnh trực tiếp đến Micro:bit, ESP32 hoặc Orange Pi Zero 3.
+      </p>
+    </header>
+
+    <section class="tile" aria-labelledby="model-bar-heading">
+      <div class="tile-header">
+        <div>
+          <h2 id="model-bar-heading" class="tile-title">
+            <i data-lucide="sparkles" class="btn-icon" aria-hidden="true"></i>
+            Bước 1: Nhập đường link mô hình Teachable Machine
+          </h2>
+          <p class="tile-subtitle">
+            Sau khi bấm <em>Export Model</em> trên Teachable Machine, sao chép liên kết dạng <code>https://teachablemachine.withgoogle.com/models/.../</code> và dán vào đây.
+          </p>
+        </div>
+        <span id="model-status-badge" class="chip is-warning">Chế độ mẫu (Chưa tải mô hình thật)</span>
+      </div>
+
+      <div class="model-bar-grid">
+        <div class="field-group">
+          <label for="tm-url-input" class="field-label">Đường link mô hình Teachable Machine</label>
+          <input
+            id="tm-url-input"
+            type="text"
+            class="input-pill input-mono"
+            placeholder="Dán link dạng https://teachablemachine.withgoogle.com/models/..."
+            value="https://teachablemachine.withgoogle.com/models/STEM_SmartDoor_v2/"
+          >
+        </div>
+        <button id="btn-load-model" type="button" class="btn btn-primary" onclick="loadTeachableModel()">
+          <i data-lucide="download-cloud" class="btn-icon" aria-hidden="true"></i>
+          Nạp mô hình
+        </button>
+      </div>
+
+      <div id="model-feedback-msg" class="inline-msg" aria-live="polite">
+        Dán link mô hình thật từ Teachable Machine rồi bấm "Nạp mô hình" để tải TensorFlow.js &amp; chạy thật; hoặc thử ngay kịch bản mẫu bên dưới.
+      </div>
+
+      <div class="model-controls-row">
+        <div class="field-group">
+          <span class="field-label">Chọn 3 loại mô hình AI</span>
+          <div class="segmented" role="group" aria-label="Loại mô hình Teachable Machine">
+            <button id="type-btn-image" type="button" class="seg-btn is-active" onclick="selectModelType('image')">
+              <i data-lucide="camera" class="btn-icon" aria-hidden="true"></i>
+              Hình ảnh / Khuôn mặt (Image)
+            </button>
+            <button id="type-btn-audio" type="button" class="seg-btn" onclick="selectModelType('audio')">
+              <i data-lucide="mic" class="btn-icon" aria-hidden="true"></i>
+              Giọng nói / Âm thanh (Audio)
+            </button>
+            <button id="type-btn-pose" type="button" class="seg-btn" onclick="selectModelType('pose')">
+              <i data-lucide="accessibility" class="btn-icon" aria-hidden="true"></i>
+              Tư thế / Cử chỉ (Pose)
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Nạp nhanh kịch bản mẫu STEM</span>
+          <div class="preset-row">
+            <button id="preset-btn-image" type="button" class="btn btn-subtle btn-sm" onclick="applyPreset('image')">
+              Mẫu Cửa khuôn mặt
+            </button>
+            <button id="preset-btn-audio" type="button" class="btn btn-subtle btn-sm" onclick="applyPreset('audio')">
+              Mẫu Lệnh giọng nói
+            </button>
+            <button id="preset-btn-pose" type="button" class="btn btn-subtle btn-sm" onclick="applyPreset('pose')">
+              Mẫu Cử chỉ tay
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="bento-workspace">
+      <div class="bento-col">
+        <section id="preview-tile" class="tile">
+          <div class="tile-header">
+            <div>
+              <h2 class="tile-title">
+                <i data-lucide="scan-eye" class="btn-icon" aria-hidden="true"></i>
+                Bước 2: Khung xem trước thời gian thực
+              </h2>
+              <p id="preview-subtitle" class="tile-subtitle">
+                Chế độ Hình ảnh (224×224) — Hỗ trợ suy luận Camera thật hoặc mô phỏng tình huống thử nghiệm.
+              </p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+              <div class="segmented" role="group" aria-label="Nguồn đầu vào">
+                <button id="src-mode-sim" type="button" class="seg-btn is-active" onclick="setInputSource('sim')">
+                  Mô phỏng mẫu
+                </button>
+                <button id="src-mode-live" type="button" class="seg-btn" onclick="setInputSource('live')">
+                  Camera / Mic thật
+                </button>
+              </div>
+              <button id="btn-toggle-ai" type="button" class="btn btn-primary btn-sm" onclick="toggleInference()">
+                <i data-lucide="pause" class="btn-icon" aria-hidden="true"></i>
+                Đang chạy AI
+              </button>
+            </div>
+          </div>
+
+          <div class="preview-stage">
+            <video id="live-video" playsinline muted></video>
+            <canvas id="preview-canvas" width="640" height="360"></canvas>
+            <div class="hud-overlay">
+              <div class="hud-top">
+                <span id="hud-mode-pill" class="hud-pill">IMAGE · MÔ PHỎNG</span>
+                <span id="hud-fps-pill" class="hud-pill">24 FPS · 18 ms</span>
+              </div>
+              <div class="hud-bottom">
+                <div id="hud-active-class" class="hud-prediction">
+                  Dự đoán nổi bật: <strong>Đang khởi tạo…</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="live-device-note" class="inline-msg">
+            Bấm "Camera / Mic thật" để chạy suy luận trực tiếp bằng mô hình đã nạp; hoặc dùng các nút tình huống bên dưới để giả lập.
+          </div>
+
+          <div class="sim-triggers-wrap">
+            <div class="sim-triggers-label">Chọn nhanh tình huống đầu vào để mô phỏng:</div>
+            <div id="sim-triggers" class="sim-triggers"></div>
+          </div>
+        </section>
+
+        <section id="probs-tile" class="tile card-wrapper">
+          <div class="tile-header">
+            <div>
+              <h2 class="tile-title">
+                <i data-lucide="bar-chart-3" class="btn-icon" aria-hidden="true"></i>
+                Bảng xác suất nhận diện &amp; Luật gửi lệnh
+              </h2>
+              <p class="tile-subtitle">
+                Khi xác suất vượt ngưỡng và giữ ổn định đủ thời gian, trạm sẽ phát lệnh tới phần cứng.
+              </p>
+            </div>
+            <span id="trigger-cooldown-chip" class="chip is-neutral">Chờ đạt ngưỡng</span>
+          </div>
+
+          <div class="threshold-box">
+            <div class="field-group">
+              <label for="slider-threshold" class="field-label">Ngưỡng tin cậy kích hoạt (%)</label>
+              <div class="slider-pair">
+                <input id="slider-threshold" type="range" min="50" max="98" step="1" value="80" oninput="syncThresholdFromSlider(this.value)">
+                <input id="input-threshold" type="number" min="50" max="98" step="1" value="80" class="input-pill input-mono" aria-label="Giá trị ngưỡng phần trăm" oninput="syncThresholdFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="select-debounce" class="field-label">Giữ ổn định chống nhiễu</label>
+              <select id="select-debounce" class="select-pill" onchange="setDebounceMs(this.value)">
+                <option value="0">Gửi ngay (0 ms)</option>
+                <option value="600" selected>Ổn định 0.6 giây</option>
+                <option value="1200">Ổn định 1.2 giây</option>
+                <option value="2000">Ổn định 2.0 giây</option>
+              </select>
+            </div>
+
+            <div class="stability-track">
+              <div class="stability-meta">
+                <span id="stability-text">Đang theo dõi tín hiệu ổn định…</span>
+                <span id="stability-pct" class="input-mono">0%</span>
+              </div>
+              <div class="bar-bg">
+                <div id="stability-bar" class="bar-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="class-list" class="class-list"></div>
+
+          <div class="add-class-row">
+            <div class="field-group">
+              <label for="new-label-input" class="field-label">Thêm nhãn tùy chỉnh (khớp với mô hình bạn đã huấn luyện)</label>
+              <input id="new-label-input" type="text" class="input-pill" placeholder="Ví dụ: Học sinh đeo thẻ, Vẫy tay chào…">
+            </div>
+            <button id="btn-add-label" type="button" class="btn btn-secondary" onclick="addCustomLabel()">
+              <i data-lucide="plus" class="btn-icon" aria-hidden="true"></i>
+              Thêm nhãn
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div class="bento-col">
+        <section id="conn-tile" class="tile">
+          <div class="tile-header">
+            <div>
+              <h2 class="tile-title">
+                <i data-lucide="cable" class="btn-icon" aria-hidden="true"></i>
+                Bước 3: Kết nối phần cứng
+              </h2>
+              <p class="tile-subtitle">
+                Hỗ trợ cáp USB Serial trực tiếp hoặc gửi HTTP qua mạng Wi-Fi nội bộ.
+              </p>
+            </div>
+            <span id="conn-status-badge" class="chip is-warning">Đang ở chế độ Mô phỏng USB</span>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Phương thức kết nối phần cứng" style="width: 100%;">
+            <button id="conn-tab-serial" type="button" class="seg-btn is-active" style="flex: 1;" onclick="setConnectionMode('serial')">
+              <i data-lucide="usb" class="btn-icon" aria-hidden="true"></i>
+              (1) Cáp USB Serial
+            </button>
+            <button id="conn-tab-wifi" type="button" class="seg-btn" style="flex: 1;" onclick="setConnectionMode('wifi')">
+              <i data-lucide="wifi" class="btn-icon" aria-hidden="true"></i>
+              (2) Wi-Fi / IP Network
+            </button>
+          </div>
+
+          <div id="panel-serial" class="conn-panel">
+            <div class="conn-row-2">
+              <div class="field-group">
+                <label for="serial-board" class="field-label">Bo mạch mục tiêu</label>
+                <select id="serial-board" class="select-pill" onchange="saveState()">
+                  <option value="microbit">BBC Micro:bit V2</option>
+                  <option value="esp32" selected>ESP32 DevKit / S3</option>
+                  <option value="arduino">Arduino Uno / Nano</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="serial-baud" class="field-label">Tốc độ Baud Rate</label>
+                <select id="serial-baud" class="select-pill input-mono" onchange="saveState()">
+                  <option value="9600">9600 bps</option>
+                  <option value="115200" selected>115200 bps</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="conn-actions">
+              <button id="btn-serial-connect" type="button" class="btn btn-primary" onclick="connectWebSerial()">
+                <i data-lucide="plug-zap" class="btn-icon" aria-hidden="true"></i>
+                Kết nối Cáp USB (Web Serial)
+              </button>
+              <button id="btn-serial-sim" type="button" class="btn btn-secondary" onclick="toggleVirtualSerial()">
+                Tắt cổng USB mô phỏng
+              </button>
+            </div>
+
+            <div id="serial-status-note" class="inline-msg">
+              Web Serial API hoạt động trên Chrome / Edge. Nếu chưa cắm mạch thật, bạn vẫn thử nghiệm đầy đủ qua cổng USB mô phỏng.
+            </div>
+          </div>
+
+          <div id="panel-wifi" class="conn-panel is-hidden">
+            <div class="conn-row-2">
+              <div class="field-group">
+                <label for="wifi-board" class="field-label">Thiết bị mạng</label>
+                <select id="wifi-board" class="select-pill" onchange="saveState()">
+                  <option value="esp32-wifi" selected>ESP32 (Wi-Fi WebServer)</option>
+                  <option value="orangepi-z3">Orange Pi Zero 3 (Flask API)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="wifi-method" class="field-label">Định dạng gói tin HTTP</label>
+                <select id="wifi-method" class="select-pill" onchange="saveState()">
+                  <option value="GET" selected>GET /cmd?action=…</option>
+                  <option value="POST">POST /api/control (JSON)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="conn-ip-row">
+              <div class="field-group">
+                <label for="wifi-protocol" class="field-label">Giao thức</label>
+                <select id="wifi-protocol" class="select-pill input-mono" onchange="saveState()">
+                  <option value="http" selected>HTTP</option>
+                  <option value="https">HTTPS</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="wifi-ip" class="field-label">Địa chỉ IP &amp; Cổng (ESP32 / Orange Pi)</label>
+                <input id="wifi-ip" type="text" class="input-pill input-mono" value="192.168.1.105:8080" placeholder="Ví dụ: 192.168.1.105:8080" oninput="saveState()">
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="field-label">Chế độ Mô phỏng Mạng nội bộ</div>
+                <div class="field-hint">Tắt để gửi gói HTTP thật tới địa chỉ IP trong mạng LAN</div>
+              </div>
+              <label class="switch" aria-label="Bật chế độ mô phỏng mạng LAN">
+                <input id="wifi-sim-mode" type="checkbox" checked onchange="onWifiModeToggle()">
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="conn-actions">
+              <button id="btn-wifi-test" type="button" class="btn btn-primary" onclick="testWifiConnection()">
+                <i data-lucide="radio" class="btn-icon" aria-hidden="true"></i>
+                Kiểm tra kết nối IP
+              </button>
+            </div>
+
+            <div id="wifi-status-note" class="inline-msg">
+              Sẵn sàng gửi lệnh HTTP đến thiết bị tại 192.168.1.105:8080.
+            </div>
+          </div>
+        </section>
+
+        <section id="hardware-tile" class="tile card-wrapper">
+          <div class="tile-header">
+            <div>
+              <h2 class="tile-title">
+                <i data-lucide="cpu" class="btn-icon" aria-hidden="true"></i>
+                Bộ mô phỏng trạng thái phần cứng
+              </h2>
+              <p class="tile-subtitle">
+                Đồng bộ tức thời theo lệnh AI hoặc nhấn trực tiếp để kiểm tra mạch.
+              </p>
+            </div>
+            <span id="hw-conn-chip" class="chip is-positive">Sẵn sàng nhận lệnh</span>
+          </div>
+
+          <div class="hw-stage">
+            <svg id="hw-svg-stage" class="hw-svg" viewBox="0 0 480 190" role="img" aria-label="Mô hình trực quan Cửa, Đèn và Rơ-le">
+              <rect x="12" y="148" width="456" height="24" rx="8" fill="var(--surface-container-low)"/>
+              <line x1="18" y1="148" x2="462" y2="148" stroke="var(--outline)" stroke-width="2"/>
+
+              <rect x="64" y="34" width="68" height="114" rx="4" fill="var(--surface-container)" stroke="var(--door-frame)" stroke-width="4"/>
+              <g id="svg-door-leaf" class="hw-door-leaf">
+                <rect x="68" y="38" width="60" height="106" rx="2" fill="var(--door-leaf)" stroke="var(--door-trim)" stroke-width="2"/>
+                <rect x="76" y="48" width="44" height="36" rx="2" fill="var(--door-trim)" opacity="0.35"/>
+                <circle cx="118" cy="94" r="4" fill="var(--lamp-glow)"/>
+              </g>
+              <text x="98" y="165" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">Cửa Servo</text>
+
+              <polygon id="svg-lamp-cone" class="hw-lamp-cone" points="240,72 192,148 288,148" fill="var(--lamp-glow)" opacity="0"/>
+              <line x1="240" y1="10" x2="240" y2="42" stroke="var(--door-frame)" stroke-width="3"/>
+              <rect x="228" y="40" width="24" height="10" rx="3" fill="var(--door-frame)"/>
+              <circle id="svg-lamp-bulb" cx="240" cy="64" r="18" fill="var(--lamp-off)" stroke="var(--outline)" stroke-width="2"/>
+              <path d="M234 62 Q240 53 246 62" fill="none" stroke="var(--background)" stroke-width="2" stroke-linecap="round"/>
+              <text x="240" y="165" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">Đèn LED</text>
+
+              <rect x="336" y="44" width="112" height="104" rx="10" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <circle id="svg-relay-led" cx="354" cy="62" r="5" fill="var(--outline)"/>
+              <text x="364" y="66" font-size="10" font-weight="600" fill="var(--on-surface-variant)">Rơ-le</text>
+              <line x1="348" y1="88" x2="364" y2="88" stroke="var(--on-surface)" stroke-width="2.5" stroke-linecap="round"/>
+              <line id="svg-relay-arm" x1="364" y1="88" x2="380" y2="76" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="384" cy="88" r="2.5" fill="var(--on-surface)"/>
+              <circle cx="410" cy="92" r="24" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+              <g id="svg-fan-rotor" class="hw-fan-rotor">
+                <ellipse cx="410" cy="79" rx="4.5" ry="11" fill="var(--fan-blade)"/>
+                <ellipse cx="410" cy="105" rx="4.5" ry="11" fill="var(--fan-blade)"/>
+                <ellipse cx="397" cy="92" rx="11" ry="4.5" fill="var(--fan-blade)"/>
+                <ellipse cx="423" cy="92" rx="11" ry="4.5" fill="var(--fan-blade)"/>
+                <circle cx="410" cy="92" r="4" fill="var(--on-surface)"/>
+              </g>
+              <text x="392" y="165" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">Rơ-le / Quạt</text>
+            </svg>
+          </div>
+
+          <div class="hw-cards">
+            <div id="card-door" class="hw-device-card">
+              <div>
+                <div class="hw-device-name">Cửa thông minh</div>
+                <div id="state-door" class="hw-device-state">ĐANG ĐÓNG</div>
+                <div id="door-angle-text" class="hw-device-meta">Góc Servo: 0°</div>
+              </div>
+              <button id="btn-manual-door" type="button" class="btn btn-secondary btn-sm" onclick="manualToggleDevice('door')">
+                Mở cửa
+              </button>
+            </div>
+
+            <div id="card-light" class="hw-device-card">
+              <div>
+                <div class="hw-device-name">Đèn chiếu sáng</div>
+                <div id="state-light" class="hw-device-state">ĐANG TẮT</div>
+                <div class="hw-device-meta">Chân GPIO / Pin 1</div>
+              </div>
+              <button id="btn-manual-light" type="button" class="btn btn-secondary btn-sm" onclick="manualToggleDevice('light')">
+                Bật đèn
+              </button>
+            </div>
+
+            <div id="card-relay" class="hw-device-card">
+              <div>
+                <div class="hw-device-name">Mô-đun Rơ-le</div>
+                <div id="state-relay" class="hw-device-state">ĐANG NGẮT</div>
+                <div class="hw-device-meta">Tải ngoài / Quạt</div>
+              </div>
+              <button id="btn-manual-relay" type="button" class="btn btn-secondary btn-sm" onclick="manualToggleDevice('relay')">
+                Kích hoạt
+              </button>
+            </div>
+          </div>
+
+          <div class="hw-footer">
+            <span id="last-tx-pill" class="field-hint">Lệnh cuối: Chưa có lệnh phát đi</span>
+            <button id="btn-reset-hw" type="button" class="btn btn-subtle btn-sm" onclick="resetHardwareWithConfirm(this)">
+              Đặt lại phần cứng
+            </button>
+          </div>
+        </section>
+
+        <section id="log-tile" class="tile">
+          <div class="tile-header">
+            <div>
+              <h2 class="tile-title">
+                <i data-lucide="terminal" class="btn-icon" aria-hidden="true"></i>
+                Nhật ký gửi lệnh (Tiếng Việt)
+              </h2>
+            </div>
+            <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+              <button id="btn-export-log" type="button" class="btn btn-subtle btn-sm" onclick="exportLogCsv()">
+                <i data-lucide="download" class="btn-icon" aria-hidden="true"></i>
+                Xuất CSV
+              </button>
+              <button id="btn-clear-log" type="button" class="btn btn-danger btn-sm" onclick="clearLogWithConfirm(this)">
+                Xóa nhật ký
+              </button>
+            </div>
+          </div>
+
+          <div class="log-toolbar">
+            <div class="segmented" role="group" aria-label="Lọc nhật ký">
+              <button id="log-filter-all" type="button" class="seg-btn is-active" onclick="setLogFilter('all')">Tất cả</button>
+              <button id="log-filter-ai" type="button" class="seg-btn" onclick="setLogFilter('ai')">Lệnh AI</button>
+              <button id="log-filter-conn" type="button" class="seg-btn" onclick="setLogFilter('conn')">Kết nối</button>
+              <button id="log-filter-warn" type="button" class="seg-btn" onclick="setLogFilter('warn')">Cảnh báo</button>
+            </div>
+            <span id="log-count-label" class="field-hint">0 bản ghi</span>
+          </div>
+
+          <div id="log-list" class="log-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+
+    <section id="code-tile" class="bottom-bento">
+      <div class="tile">
+        <div class="tile-header">
+          <div>
+            <h2 class="tile-title">
+              <i data-lucide="code-2" class="btn-icon" aria-hidden="true"></i>
+              Mã nguồn mẫu cho bo mạch nhận lệnh
+            </h2>
+            <p class="tile-subtitle">
+              Nạp đoạn mã tương ứng vào Micro:bit, ESP32 hoặc Orange Pi Zero 3 để phản hồi các lệnh chuẩn từ trạm trung gian.
+            </p>
+          </div>
+          <button id="btn-copy-code" type="button" class="btn btn-primary btn-sm" onclick="copyCodeSnippet()">
+            <i data-lucide="copy" class="btn-icon" aria-hidden="true"></i>
+            Sao chép mã
+          </button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Chọn mã nguồn phần cứng">
+          <button id="code-tab-esp32-serial" type="button" class="seg-btn is-active" onclick="selectCodeTab('esp32-serial')">
+            ESP32 (USB Serial)
+          </button>
+          <button id="code-tab-microbit" type="button" class="seg-btn" onclick="selectCodeTab('microbit')">
+            Micro:bit (Python Serial)
+          </button>
+          <button id="code-tab-esp32-wifi" type="button" class="seg-btn" onclick="selectCodeTab('esp32-wifi')">
+            ESP32 (Wi-Fi HTTP)
+          </button>
+          <button id="code-tab-orangepi" type="button" class="seg-btn" onclick="selectCodeTab('orangepi')">
+            Orange Pi Zero 3 (Flask)
+          </button>
+        </div>
+
+        <pre class="code-pre"><code id="code-snippet"></code></pre>
+        <div id="copy-feedback-msg" class="inline-msg" aria-live="polite">
+          Các lệnh chuẩn truyền đi: <code>DOOR_OPEN</code>, <code>DOOR_CLOSE</code>, <code>LED_ON</code>, <code>LED_OFF</code>, <code>RELAY_ON</code>, <code>RELAY_OFF</code>.
+        </div>
+      </div>
+
+      <aside class="tile">
+        <h2 class="tile-title" style="margin-bottom: var(--space-md);">
+          <i data-lucide="graduation-cap" class="btn-icon" aria-hidden="true"></i>
+          Ghi chú thực hành STEM / AI
+        </h2>
+        <ul class="guide-list">
+          <li>
+            <strong>Quy trình 3 bước:</strong> Thu thập dữ liệu cân bằng các lớp trên Teachable Machine → Xuất link mô hình → Kiểm thử ngưỡng và nối phần cứng tại trạm này.
+          </li>
+          <li>
+            <strong>Kiểm chứng độ tin cậy:</strong> AI không phải nguồn chân lý tuyệt đối; luôn đặt <em>Ngưỡng tin cậy ≥ 80%</em> và thời gian giữ ổn định để tránh ánh sáng hoặc tiếng ồn làm đóng/mở nhầm Rơ-le.
+          </li>
+          <li>
+            <strong>Lớp học không có mạch thật:</strong> Giáo viên có thể cho học sinh chạy toàn bộ bài thực hành ở chế độ <em>Mô phỏng mẫu</em>, sau đó xuất nhật ký CSV để đánh giá kết quả.
+          </li>
+          <li>
+            <strong>An toàn điện:</strong> Khi dùng Rơ-le điều khiển thiết bị 220V thực tế, cần có giáo viên kiểm tra đấu nối cách ly trước khi cấp nguồn.
+          </li>
+        </ul>
+        <div class="source-note">
+          Nội dung sư phạm &amp; kiến trúc thực hành tổng hợp từ <em>Giáo trình Trí tuệ nhân tạo &amp; Khoa học dữ liệu</em> và <em>Sổ Tay Ứng Dụng AI Cho Đội Ngũ Nhà Giáo</em>.
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const ACTION_CATALOG = {
+      none:       { label: `Không hành động`,       cmd: ``,           apply: null },
+      door_open:  { label: `Mở cửa (DOOR_OPEN)`,    cmd: `DOOR_OPEN`,  apply: (hw) => { hw.door = true; } },
+      door_close: { label: `Đóng cửa (DOOR_CLOSE)`, cmd: `DOOR_CLOSE`, apply: (hw) => { hw.door = false; } },
+      light_on:   { label: `Bật đèn (LED_ON)`,      cmd: `LED_ON`,     apply: (hw) => { hw.light = true; } },
+      light_off:  { label: `Tắt đèn (LED_OFF)`,     cmd: `LED_OFF`,    apply: (hw) => { hw.light = false; } },
+      relay_on:   { label: `Bật Rơ-le (RELAY_ON)`,  cmd: `RELAY_ON`,   apply: (hw) => { hw.relay = true; } },
+      relay_off:  { label: `Tắt Rơ-le (RELAY_OFF)`, cmd: `RELAY_OFF`,  apply: (hw) => { hw.relay = false; } },
+      all_on:     { label: `Mở cửa + Bật đèn`,      cmd: `ALL_ON`,     apply: (hw) => { hw.door = true; hw.light = true; } },
+      all_off:    { label: `Đóng cửa + Tắt hết`,    cmd: `ALL_OFF`,    apply: (hw) => { hw.door = false; hw.light = false; hw.relay = false; } }
+    };
+
+    const MODEL_PRESETS = {
+      image: {
+        url: `https://teachablemachine.withgoogle.com/models/STEM_SmartDoor_v2/`,
+        badge: `Mẫu Hình ảnh (224×224)`,
+        subtitle: `Chế độ Hình ảnh (224×224) — Nhận diện khuôn mặt hoặc thẻ màu để mở cửa tự động.`,
+        classes: [
+          { id: `img_1`, name: `Học sinh hợp lệ`, color: `var(--data-1)`, action: `door_open` },
+          { id: `img_2`, name: `Người lạ / Chưa rõ`, color: `var(--data-2)`, action: `door_close` },
+          { id: `img_3`, name: `Nền trống (Không có người)`, color: `var(--data-context)`, action: `none` }
+        ],
+        triggers: [
+          { idx: 0, label: `Đưa khuôn mặt học sinh`, icon: `user-check` },
+          { idx: 1, label: `Phát hiện người lạ`, icon: `user-x` },
+          { idx: 2, label: `Khung hình trống`, icon: `square` }
+        ]
+      },
+      audio: {
+        url: `https://teachablemachine.withgoogle.com/models/STEM_VoiceHome_2s/`,
+        badge: `Mẫu Âm thanh (< 2s)`,
+        subtitle: `Chế độ Âm thanh (cửa sổ 2 giây) — Nhận diện khẩu lệnh ngắn như Smart Home.`,
+        classes: [
+          { id: `aud_1`, name: `Khẩu lệnh "Bật đèn"`, color: `var(--data-1)`, action: `light_on` },
+          { id: `aud_2`, name: `Khẩu lệnh "Mở cửa"`, color: `var(--data-3)`, action: `door_open` },
+          { id: `aud_3`, name: `Khẩu lệnh "Bật quạt"`, color: `var(--data-4)`, action: `relay_on` },
+          { id: `aud_4`, name: `Khẩu lệnh "Tắt hết"`, color: `var(--data-2)`, action: `all_off` },
+          { id: `aud_5`, name: `Tạp âm nền`, color: `var(--data-context)`, action: `none` }
+        ],
+        triggers: [
+          { idx: 0, label: `Nói: "Bật đèn"`, icon: `volume-2` },
+          { idx: 1, label: `Nói: "Mở cửa"`, icon: `door-open` },
+          { idx: 2, label: `Nói: "Bật quạt"`, icon: `fan` },
+          { idx: 3, label: `Nói: "Tắt hết"`, icon: `power-off` },
+          { idx: 4, label: `Chỉ có tạp âm`, icon: `waves` }
+        ]
+      },
+      pose: {
+        url: `https://teachablemachine.withgoogle.com/models/STEM_PoseGesture/`,
+        badge: `Mẫu Tư thế (17 điểm khớp)`,
+        subtitle: `Chế độ Tư thế (PoseNet) — Phân tích góc vai, khuỷu tay và cổ tay theo thời gian thực.`,
+        classes: [
+          { id: `pos_1`, name: `Giơ tay phải (Mở cửa)`, color: `var(--data-1)`, action: `door_open` },
+          { id: `pos_2`, name: `Hai tay chữ V (Bật đèn & Rơ-le)`, color: `var(--data-3)`, action: `light_on` },
+          { id: `pos_3`, name: `Khoanh tay / Hạ tay (Tắt hết)`, color: `var(--data-2)`, action: `all_off` }
+        ],
+        triggers: [
+          { idx: 0, label: `Tư thế: Giơ tay phải`, icon: `hand` },
+          { idx: 1, label: `Tư thế: Hai tay chữ V`, icon: `sparkles` },
+          { idx: 2, label: `Tư thế: Hạ tay nghỉ`, icon: `user` }
+        ]
+      }
+    };
+
+    const CODE_SNIPPETS = {
+      'esp32-serial': `// Arduino IDE - Nạp cho ESP32 (Nhận lệnh qua Cáp USB Serial 115200 bps)
+#include <ESP32Servo.h>
+
+const int PIN_SERVO = 13;
+const int PIN_LED   = 2;
+const int PIN_RELAY = 14;
+Servo cuaServo;
+
+void setup() {
+  Serial.begin(115200);
+  cuaServo.attach(PIN_SERVO);
+  cuaServo.write(0);
+  pinMode(PIN_LED, OUTPUT);
+  pinMode(PIN_RELAY, OUTPUT);
+}
+
+void loop() {
+  if (Serial.available()) {
+    String cmd = Serial.readStringUntil('\\n');
+    cmd.trim();
+    if (cmd == "DOOR_OPEN")  { cuaServo.write(90); }
+    else if (cmd == "DOOR_CLOSE") { cuaServo.write(0); }
+    else if (cmd == "LED_ON")     { digitalWrite(PIN_LED, HIGH); }
+    else if (cmd == "LED_OFF")    { digitalWrite(PIN_LED, LOW); }
+    else if (cmd == "RELAY_ON")   { digitalWrite(PIN_RELAY, HIGH); }
+    else if (cmd == "RELAY_OFF")  { digitalWrite(PIN_RELAY, LOW); }
+    else if (cmd == "ALL_OFF") {
+      cuaServo.write(0);
+      digitalWrite(PIN_LED, LOW);
+      digitalWrite(PIN_RELAY, LOW);
+    }
+    Serial.println("ACK:" + cmd);
+  }
+}`,
+      'microbit': `# MicroPython - Nạp cho BBC Micro:bit V2 (Nhận lệnh qua USB Serial 115200 bps)
+from microbit import *
+
+uart.init(baudrate=115200)
+display.show(Image.HAPPY)
+
+while True:
+    if uart.any():
+        raw = uart.readline()
+        if raw:
+            cmd = raw.decode('utf-8').strip()
+            if cmd == "DOOR_OPEN":
+                pin0.write_analog(90)
+                display.show(Image.YES)
+            elif cmd == "DOOR_CLOSE":
+                pin0.write_analog(25)
+                display.show(Image.NO)
+            elif cmd == "LED_ON":
+                pin1.write_digital(1)
+            elif cmd == "LED_OFF":
+                pin1.write_digital(0)
+            elif cmd == "RELAY_ON":
+                pin2.write_digital(1)
+            elif cmd == "RELAY_OFF" or cmd == "ALL_OFF":
+                pin1.write_digital(0)
+                pin2.write_digital(0)
+                pin0.write_analog(25)
+            uart.write("ACK:" + cmd + "\\n")
+    sleep(50)`,
+      'esp32-wifi': `// Arduino IDE - ESP32 WebServer nhận lệnh qua Wi-Fi / IP (cổng 8080)
+#include <WiFi.h>
+#include <WebServer.h>
+
+const char* ssid = "TEN_WIFI_TRUONG_HOC";
+const char* password = "MAT_KHAU_WIFI";
+WebServer server(8080);
+
+void handleCmd() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  String action = server.arg("action");
+  if (action == "DOOR_OPEN")  { /* Mở servo */ }
+  if (action == "DOOR_CLOSE") { /* Đóng servo */ }
+  if (action == "LED_ON")     { digitalWrite(2, HIGH); }
+  if (action == "LED_OFF")    { digitalWrite(2, LOW); }
+  if (action == "RELAY_ON")   { digitalWrite(14, HIGH); }
+  if (action == "RELAY_OFF")  { digitalWrite(14, LOW); }
+  server.send(200, "application/json", "{\\"ok\\":true,\\"cmd\\":\\"" + action + "\\"}");
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, OUTPUT); pinMode(14, OUTPUT);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) delay(300);
+  Serial.println(WiFi.localIP());
+  server.on("/cmd", handleCmd);
+  server.begin();
+}
+
+void loop() { server.handleClient(); }`,
+      'orangepi': `# Python Flask - Chạy trên Orange Pi Zero 3 (Cổng 8080, điều khiển GPIO)
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.after_request
+def add_cors(resp):
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return resp
+
+@app.route("/cmd", methods=["GET"])
+@app.route("/api/control", methods=["POST"])
+def control():
+    action = request.args.get("action")
+    if not action and request.is_json:
+        action = request.json.get("action", "")
+    print("Đã nhận lệnh AI:", action)
+    return jsonify({"status": "ok", "executed": action})
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8080)`
+    };
+
+    let appState = {
+      modelUrl: MODEL_PRESETS.image.url,
+      modelType: `image`,
+      inputSource: `sim`,
+      inferenceRunning: true,
+      threshold: 80,
+      debounceMs: 600,
+      connMode: `serial`,
+      serialBoard: `esp32`,
+      serialBaud: `115200`,
+      wifiBoard: `esp32-wifi`,
+      wifiMethod: `GET`,
+      wifiProtocol: `http`,
+      wifiIp: `192.168.1.105:8080`,
+      wifiSimMode: true,
+      codeTab: `esp32-serial`,
+      logFilter: `all`,
+      classes: JSON.parse(JSON.stringify(MODEL_PRESETS.image.classes)),
+      activeTriggerIdx: 0,
+      hw: { door: false, light: false, relay: false },
+      logs: []
+    };
+
+    // Runtime state for real TF.js / Teachable Machine inference
+    let loadedRealModel = null;        // { type, model, baseUrl }
+    let realPoseKeypoints = null;
+    let isPredictingFrame = false;
+    let lastPredictTs = 0;
+
+    let serialPort = null;
+    let serialWriter = null;
+    let virtualSerialConnected = true;
+    let mediaStream = null;
+    let audioCtx = null;
+    let analyserNode = null;
+    let freqData = null;
+    let probabilities = [];
+    let animFrameId = null;
+    let lastFrameTs = 0;
+    let candidateClassId = null;
+    let candidateStartTs = 0;
+    let lastDispatchedKey = ``;
+    let lastDispatchTs = 0;
+    let saveTimer = null;
+
+    function formatTimeNow() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, `0`);
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function scheduleSaveState() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveState(), 250);
+    }
+
+    async function saveState() {
+      const sb = document.getElementById(`serial-board`);
+      const sbd = document.getElementById(`serial-baud`);
+      const wb = document.getElementById(`wifi-board`);
+      const wm = document.getElementById(`wifi-method`);
+      const wp = document.getElementById(`wifi-protocol`);
+      const wi = document.getElementById(`wifi-ip`);
+      const ws = document.getElementById(`wifi-sim-mode`);
+      if (sb) appState.serialBoard = sb.value;
+      if (sbd) appState.serialBaud = sbd.value;
+      if (wb) appState.wifiBoard = wb.value;
+      if (wm) appState.wifiMethod = wm.value;
+      if (wp) appState.wifiProtocol = wp.value;
+      if (wi) appState.wifiIp = wi.value.trim();
+      if (ws) appState.wifiSimMode = ws.checked;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            modelUrl: appState.modelUrl,
+            modelType: appState.modelType,
+            threshold: appState.threshold,
+            debounceMs: appState.debounceMs,
+            connMode: appState.connMode,
+            serialBoard: appState.serialBoard,
+            serialBaud: appState.serialBaud,
+            wifiBoard: appState.wifiBoard,
+            wifiMethod: appState.wifiMethod,
+            wifiProtocol: appState.wifiProtocol,
+            wifiIp: appState.wifiIp,
+            wifiSimMode: appState.wifiSimMode,
+            codeTab: appState.codeTab,
+            logFilter: appState.logFilter,
+            classes: appState.classes,
+            activeTriggerIdx: appState.activeTriggerIdx,
+            hw: appState.hw,
+            logs: appState.logs.slice(0, 30)
+          });
+        } catch (err) {}
+      }
+    }
+
+    function addLog(tag, text, cmd = ``) {
+      appState.logs.unshift({ time: formatTimeNow(), tag, text, cmd });
+      if (appState.logs.length > 50) appState.logs.length = 50;
+      renderLogs();
+      scheduleSaveState();
+    }
+
+    function renderLogs() {
+      const list = document.getElementById(`log-list`);
+      const countEl = document.getElementById(`log-count-label`);
+      if (!list) return;
+
+      const filtered = appState.logs.filter((item) => {
+        if (appState.logFilter === `all`) return true;
+        if (appState.logFilter === `warn`) return item.tag === `warn` || item.tag === `err`;
+        return item.tag === appState.logFilter;
+      });
+
+      if (countEl) countEl.textContent = `${filtered.length} bản ghi`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="log-empty">Chưa có nhật ký nào trong mục này.</div>`;
+        return;
+      }
+
+      const tagLabels = { ai: `AI`, conn: `Kết nối`, warn: `Cảnh báo`, err: `Lỗi` };
+      list.innerHTML = filtered.map((item) => {
+        const cmdHtml = item.cmd ? ` <span class="log-cmd">${escapeHtml(item.cmd)}</span>` : ``;
+        return `
+          <div class="log-item">
+            <span class="log-time">[${escapeHtml(item.time)}]</span>
+            <div class="log-body">
+              <span class="log-tag ${escapeHtml(item.tag)}">${tagLabels[item.tag] || `Hệ thống`}</span>
+              ${escapeHtml(item.text)}${cmdHtml}
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // Tải thư viện TensorFlow.js & Teachable Machine động
+    // =========================================================================
+    const scriptLoadCache = new Map();
+    function loadScriptOnce(src) {
+      if (scriptLoadCache.has(src)) return scriptLoadCache.get(src);
+      const p = new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+          if (existing.dataset.loaded === `true`) return resolve();
+          existing.addEventListener(`load`, () => resolve(), { once: true });
+          existing.addEventListener(`error`, () => reject(new Error(`Lỗi tải ${src}`)), { once: true });
+          return;
+        }
+        const s = document.createElement(`script`);
+        s.src = src;
+        s.async = true;
+        s.onload = () => {
+          s.dataset.loaded = `true`;
+          resolve();
+        };
+        s.onerror = () => reject(new Error(`Không tải được script: ${src}`));
+        document.head.appendChild(s);
+      });
+      scriptLoadCache.set(src, p);
+      return p;
+    }
+
+    async function ensureTmLibs(type) {
+      await loadScriptOnce(`https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js`);
+      if (type === `image`) {
+        await loadScriptOnce(`https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js`);
+      } else if (type === `pose`) {
+        await loadScriptOnce(`https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8.6/dist/teachablemachine-pose.min.js`);
+      } else if (type === `audio`) {
+        await loadScriptOnce(`https://cdn.jsdelivr.net/npm/@tensorflow-models/speech-commands@0.4.0/dist/speech-commands.min.js`);
+      }
+    }
+
+    function parseModelInput(raw) {
+      const cleaned = raw.trim().replace(/^https?:\/\//i, ``);
+      if (!cleaned) return null;
+      const tmMatch = cleaned.match(/teachablemachine\.withgoogle\.com\/models\/([A-Za-z0-9_-]+)/i);
+      if (tmMatch && tmMatch[1]) {
+        const baseUrl = `https://teachablemachine.withgoogle.com/models/${tmMatch[1]}/`;
+        return { id: tmMatch[1], normalized: baseUrl, baseUrl };
+      }
+      if (/^[A-Za-z0-9_-]{4,40}$/.test(cleaned)) {
+        const baseUrl = `https://teachablemachine.withgoogle.com/models/${cleaned}/`;
+        return { id: cleaned, normalized: baseUrl, baseUrl };
+      }
+      return null;
+    }
+
+    function syncClassesFromLabels(labels) {
+      if (!Array.isArray(labels) || labels.length === 0) return;
+      const palette = [`var(--data-1)`, `var(--data-2)`, `var(--data-3)`, `var(--data-4)`, `var(--data-context)`];
+      const prevMap = new Map(appState.classes.map((c) => [c.name.trim().toLowerCase(), c.action]));
+
+      appState.classes = labels.map((rawName, idx) => {
+        const name = String(rawName || `Lớp ${idx + 1}`).trim();
+        const existingAction = prevMap.get(name.toLowerCase());
+        return {
+          id: `tm_${idx}_${name.slice(0, 12)}`,
+          name,
+          color: palette[idx % palette.length],
+          action: existingAction || `none`
+        };
+      });
+      probabilities = appState.classes.map((_, i) => (i === 0 ? 0.8 : 0.05));
+      appState.activeTriggerIdx = 0;
+      renderTriggers();
+      renderClassList();
+    }
+
+    async function loadTeachableModel() {
+      const input = document.getElementById(`tm-url-input`);
+      const msg = document.getElementById(`model-feedback-msg`);
+      const badge = document.getElementById(`model-status-badge`);
+      const btn = document.getElementById(`btn-load-model`);
+      if (!input || !msg) return;
+
+      const parsed = parseModelInput(input.value);
+      if (!parsed) {
+        input.classList.add(`is-error`);
+        msg.className = `inline-msg is-error`;
+        msg.textContent = `Đường link chưa đúng định dạng. Hãy dán link dạng https://teachablemachine.withgoogle.com/models/<ID>/`;
+        addLog(`warn`, `Đường link Teachable Machine nhập vào chưa hợp lệ.`);
+        return;
+      }
+
+      input.classList.remove(`is-error`);
+      input.value = parsed.normalized;
+      appState.modelUrl = parsed.normalized;
+      if (btn) btn.disabled = true;
+
+      msg.className = `inline-msg`;
+      msg.textContent = `Đang tải thư viện AI và mô hình "${parsed.id}" (${appState.modelType.toUpperCase()})…`;
+
+      try {
+        await ensureTmLibs(appState.modelType);
+        const modelURL = `${parsed.baseUrl}model.json`;
+        const metadataURL = `${parsed.baseUrl}metadata.json`;
+
+        if (appState.modelType === `image`) {
+          const model = await window.tmImage.load(modelURL, metadataURL);
+          loadedRealModel = { type: `image`, model, baseUrl: parsed.baseUrl };
+          syncClassesFromLabels(model.getClassLabels());
+        } else if (appState.modelType === `pose`) {
+          const model = await window.tmPose.load(modelURL, metadataURL);
+          loadedRealModel = { type: `pose`, model, baseUrl: parsed.baseUrl };
+          syncClassesFromLabels(model.getClassLabels());
+        } else if (appState.modelType === `audio`) {
+          const recognizer = window.speechCommands.create(`BROWSER_FFT`, undefined, modelURL, metadataURL);
+          await recognizer.ensureModelLoaded();
+          loadedRealModel = { type: `audio`, model: recognizer, baseUrl: parsed.baseUrl };
+          syncClassesFromLabels(recognizer.wordLabels());
+        }
+
+        msg.className = `inline-msg is-success`;
+        msg.textContent = `Đã nạp thành công mô hình thật "${parsed.id}" (${appState.modelType.toUpperCase()})! Bấm "Camera / Mic thật" để chạy suy luận trực tiếp.`;
+        if (badge) {
+          badge.className = `chip is-positive`;
+          badge.textContent = `Mô hình thật: ${parsed.id}`;
+        }
+        addLog(`conn`, `Đã tải mô hình Teachable Machine thật (${appState.modelType.toUpperCase()}) ID`, parsed.id);
+        saveState();
+      } catch (err) {
+        loadedRealModel = null;
+        msg.className = `inline-msg is-error`;
+        msg.textContent = `Không tải được mô hình "${parsed.id}" (${err.message || `kiểm tra mạng hoặc ID mô hình`}). Hệ thống vẫn cho phép chạy Mô phỏng mẫu.`;
+        if (badge) {
+          badge.className = `chip is-warning`;
+          badge.textContent = `Chế độ mô phỏng (${parsed.id})`;
+        }
+        addLog(`err`, `Lỗi tải mô hình "${parsed.id}": ${err.message || `không truy cập được model.json`}.`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function selectModelType(type) {
+      if (!MODEL_PRESETS[type]) return;
+      appState.modelType = type;
+      if (loadedRealModel && loadedRealModel.type !== type) {
+        loadedRealModel = null;
+        realPoseKeypoints = null;
+      }
+
+      [`image`, `audio`, `pose`].forEach((t) => {
+        const btn = document.getElementById(`type-btn-${t}`);
+        if (btn) btn.classList.toggle(`is-active`, t === type);
+      });
+
+      const preset = MODEL_PRESETS[type];
+      const sub = document.getElementById(`preview-subtitle`);
+      const badge = document.getElementById(`model-status-badge`);
+      if (sub) sub.textContent = preset.subtitle;
+      if (badge && !loadedRealModel) {
+        badge.className = `chip is-warning`;
+        badge.textContent = preset.badge;
+      }
+
+      if (!loadedRealModel) {
+        appState.classes = JSON.parse(JSON.stringify(preset.classes));
+        probabilities = appState.classes.map((_, i) => (i === 0 ? 0.88 : 0.04));
+      }
+      appState.activeTriggerIdx = 0;
+      candidateClassId = null;
+      candidateStartTs = 0;
+
+      renderTriggers();
+      renderClassList();
+      if (appState.inputSource === `live`) {
+        startLiveMedia();
+      }
+      addLog(`conn`, `Chuyển sang chế độ mô hình ${type.toUpperCase()}.`);
+      saveState();
+    }
+
+    function applyPreset(type) {
+      const preset = MODEL_PRESETS[type];
+      if (!preset) return;
+      loadedRealModel = null;
+      realPoseKeypoints = null;
+      const input = document.getElementById(`tm-url-input`);
+      const msg = document.getElementById(`model-feedback-msg`);
+      if (input) {
+        input.classList.remove(`is-error`);
+        input.value = preset.url;
+      }
+      appState.modelUrl = preset.url;
+      selectModelType(type);
+      if (msg) {
+        msg.className = `inline-msg`;
+        msg.textContent = `Đang dùng kịch bản mẫu "${preset.badge}". Muốn chạy mô hình tự huấn luyện, hãy dán link thật và bấm "Nạp mô hình".`;
+      }
+    }
+
+    // =========================================================================
+    // Nguồn đầu vào thật (Camera / Mic) & Suy luận Teachable Machine
+    // =========================================================================
+    function setInputSource(source) {
+      appState.inputSource = source;
+      const simBtn = document.getElementById(`src-mode-sim`);
+      const liveBtn = document.getElementById(`src-mode-live`);
+      if (simBtn) simBtn.classList.toggle(`is-active`, source === `sim`);
+      if (liveBtn) liveBtn.classList.toggle(`is-active`, source === `live`);
+
+      if (source === `live`) {
+        startLiveMedia();
+      } else {
+        stopLiveMedia();
+        realPoseKeypoints = null;
+        const note = document.getElementById(`live-device-note`);
+        if (note) {
+          note.className = `inline-msg`;
+          note.textContent = `Đang dùng chế độ Mô phỏng mẫu. Bấm các nút tình huống bên dưới để quan sát xác suất và phần cứng phản hồi.`;
+        }
+      }
+    }
+
+    function stopLiveMedia() {
+      if (loadedRealModel && loadedRealModel.type === `audio` && loadedRealModel.model.isListening()) {
+        loadedRealModel.model.stopListening().catch(() => {});
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+      const video = document.getElementById(`live-video`);
+      if (video) video.srcObject = null;
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+        analyserNode = null;
+      }
+    }
+
+    function applyPredictionsToClasses(preds) {
+      if (!Array.isArray(preds) || preds.length === 0) return;
+      const labelToProb = new Map(preds.map((p) => [String(p.className || ``).trim().toLowerCase(), Number(p.probability) || 0]));
+
+      // If no exact name match, map by index
+      let matchedAny = false;
+      const nextProbs = appState.classes.map((cls, idx) => {
+        const key = cls.name.trim().toLowerCase();
+        if (labelToProb.has(key)) {
+          matchedAny = true;
+          return labelToProb.get(key);
+        }
+        return preds[idx] ? Number(preds[idx].probability) || 0 : 0;
+      });
+
+      if (!matchedAny && preds.length === appState.classes.length) {
+        preds.forEach((p, i) => { nextProbs[i] = Number(p.probability) || 0; });
+      }
+
+      probabilities = nextProbs;
+    }
+
+    async function startLiveMedia() {
+      stopLiveMedia();
+      const note = document.getElementById(`live-device-note`);
+
+      // If audio + real TM speech-commands model is loaded, use recognizer.listen()
+      if (appState.modelType === `audio` && loadedRealModel && loadedRealModel.type === `audio`) {
+        try {
+          const labels = loadedRealModel.model.wordLabels();
+          await loadedRealModel.model.listen(
+            (result) => {
+              if (!appState.inferenceRunning || appState.inputSource !== `live`) return;
+              const scores = result.scores || [];
+              const mapped = labels.map((name, i) => ({ className: name, probability: scores[i] || 0 }));
+              applyPredictionsToClasses(mapped);
+            },
+            { probabilityThreshold: 0.25, overlapFactor: 0.5, invokeCallbackOnNoiseAndUnknown: true }
+          );
+          if (note) {
+            note.className = `inline-msg is-success`;
+            note.textContent = `Đang nghe Micro và suy luận trực tiếp bằng mô hình Audio Teachable Machine thật!`;
+          }
+          addLog(`conn`, `Bắt đầu suy luận âm thanh trực tiếp từ mô hình Teachable Machine.`);
+          return;
+        } catch (err) {
+          addLog(`warn`, `Không mở được Micro cho mô hình Audio thật (${err.message || `lỗi quyền/thiết bị`}).`);
+        }
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (note) {
+          note.className = `inline-msg is-error`;
+          note.textContent = `Trình duyệt không hỗ trợ truy cập Camera/Micro trong khung này — đã giữ chế độ Mô phỏng.`;
+        }
+        setInputSource(`sim`);
+        return;
+      }
+
+      try {
+        if (appState.modelType === `audio`) {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          const src = audioCtx.createMediaStreamSource(mediaStream);
+          analyserNode = audioCtx.createAnalyser();
+          analyserNode.fftSize = 64;
+          src.connect(analyserNode);
+          freqData = new Uint8Array(analyserNode.frequencyBinCount);
+          if (note) {
+            note.className = `inline-msg is-success`;
+            note.textContent = `Micro đang hoạt động! (Chưa nạp mô hình Audio thật — đang phân tích tín hiệu âm thanh trực tiếp).`;
+          }
+          addLog(`conn`, `Đã kích hoạt Micro thời gian thực.`);
+        } else {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: `user` },
+            audio: false
+          });
+          const video = document.getElementById(`live-video`);
+          if (video) {
+            video.srcObject = mediaStream;
+            await video.play();
+          }
+          const hasReal = loadedRealModel && loadedRealModel.type === appState.modelType;
+          if (note) {
+            note.className = `inline-msg is-success`;
+            note.textContent = hasReal
+              ? `Camera đang hoạt động và suy luận trực tiếp bằng mô hình ${appState.modelType.toUpperCase()} Teachable Machine!`
+              : `Camera đang hoạt động! Hãy bấm "Nạp mô hình" với link Teachable Machine thật để chạy suy luận ảnh/tư thế thật.`;
+          }
+          addLog(`conn`, `Đã kích hoạt Webcam thời gian thực (${appState.modelType.toUpperCase()}).`);
+        }
+      } catch (err) {
+        if (note) {
+          note.className = `inline-msg is-error`;
+          note.textContent = `Không thể mở Camera/Micro (chưa cấp quyền hoặc không có thiết bị). Đã chuyển về Mô phỏng mẫu.`;
+        }
+        addLog(`warn`, `Không mở được Camera/Mic thực tế; chuyển về Mô phỏng.`);
+        appState.inputSource = `sim`;
+        const simBtn = document.getElementById(`src-mode-sim`);
+        const liveBtn = document.getElementById(`src-mode-live`);
+        if (simBtn) simBtn.classList.add(`is-active`);
+        if (liveBtn) liveBtn.classList.remove(`is-active`);
+      }
+    }
+
+    async function runRealFrameInference(now) {
+      if (isPredictingFrame || now - lastPredictTs < 120) return;
+      if (appState.inputSource !== `live` || !loadedRealModel) return;
+
+      const video = document.getElementById(`live-video`);
+      const canvas = document.getElementById(`preview-canvas`);
+      if (!video || !canvas || video.readyState < 2) return;
+
+      isPredictingFrame = true;
+      lastPredictTs = now;
+      try {
+        if (loadedRealModel.type === `image`) {
+          const preds = await loadedRealModel.model.predict(canvas);
+          applyPredictionsToClasses(preds);
+        } else if (loadedRealModel.type === `pose`) {
+          const { pose, posenetOutput } = await loadedRealModel.model.estimatePose(canvas);
+          realPoseKeypoints = pose && pose.keypoints ? pose.keypoints : null;
+          const preds = await loadedRealModel.model.predict(posenetOutput);
+          applyPredictionsToClasses(preds);
+        }
+      } catch (err) {
+        // Ignore single-frame inference hiccup
+      } finally {
+        isPredictingFrame = false;
+      }
+    }
+
+    function toggleInference() {
+      appState.inferenceRunning = !appState.inferenceRunning;
+      const btn = document.getElementById(`btn-toggle-ai`);
+      if (btn) {
+        if (appState.inferenceRunning) {
+          btn.className = `btn btn-primary btn-sm`;
+          btn.innerHTML = `<i data-lucide="pause" class="btn-icon" aria-hidden="true"></i> Đang chạy AI`;
+        } else {
+          btn.className = `btn btn-secondary btn-sm`;
+          btn.innerHTML = `<i data-lucide="play" class="btn-icon" aria-hidden="true"></i> Tạm dừng AI`;
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+      addLog(`conn`, appState.inferenceRunning ? `Tiếp tục vòng lặp nhận diện AI.` : `Đã tạm dừng nhận diện AI.`);
+    }
+
+    // =========================================================================
+    // Giao diện tình huống, Bảng xác suất & Vẽ Canvas
+    // =========================================================================
+    function renderTriggers() {
+      const wrap = document.getElementById(`sim-triggers`);
+      if (!wrap) return;
+      const preset = MODEL_PRESETS[appState.modelType];
+      const triggers = appState.classes.map((cls, idx) => {
+        const presetTrigger = preset && preset.triggers[idx];
+        return {
+          idx,
+          label: presetTrigger ? presetTrigger.label : cls.name,
+          icon: presetTrigger ? presetTrigger.icon : `sparkles`
+        };
+      });
+
+      wrap.innerHTML = triggers.map((tr) => `
+        <button
+          type="button"
+          class="trigger-pill ${appState.activeTriggerIdx === tr.idx ? `is-active` : ``}"
+          onclick="selectTrigger(${tr.idx})"
+        >
+          <i data-lucide="${escapeHtml(tr.icon)}" class="btn-icon" aria-hidden="true"></i>
+          ${escapeHtml(tr.label)}
+        </button>
+      `).join(``);
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function selectTrigger(idx) {
+      appState.activeTriggerIdx = idx;
+      renderTriggers();
+      candidateClassId = null;
+      candidateStartTs = 0;
+      scheduleSaveState();
+    }
+
+    function renderClassList() {
+      const container = document.getElementById(`class-list`);
+      if (!container) return;
+      const actionKeys = Object.keys(ACTION_CATALOG);
+
+      container.innerHTML = appState.classes.map((cls, idx) => {
+        const pct = Math.round((probabilities[idx] || 0) * 100);
+        const optionsHtml = actionKeys.map((k) =>
+          `<option value="${k}" ${cls.action === k ? `selected` : ``}>${escapeHtml(ACTION_CATALOG[k].label)}</option>`
+        ).join(``);
+
+        return `
+          <div id="class-row-${idx}" class="class-row">
+            <div class="class-info">
+              <div class="class-name-row">
+                <span class="class-name" title="${escapeHtml(cls.name)}">${escapeHtml(cls.name)}</span>
+                <span id="class-pct-${idx}" class="class-pct">${pct}%</span>
+              </div>
+              <div class="prob-track">
+                <div id="class-fill-${idx}" class="prob-fill" style="width: ${pct}%; background: ${cls.color};"></div>
+                <div class="prob-threshold-line" style="left: ${appState.threshold}%;"></div>
+              </div>
+            </div>
+            <select
+              class="map-select"
+              aria-label="Hành động cho nhãn ${escapeHtml(cls.name)}"
+              onchange="updateClassAction(${idx}, this.value)"
+            >
+              ${optionsHtml}
+            </select>
+            <button
+              type="button"
+              class="btn btn-subtle btn-sm"
+              title="Xóa nhãn"
+              onclick="removeClass(${idx})"
+              ${appState.classes.length <= 2 ? `disabled` : ``}
+            >
+              ×
+            </button>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function updateClassAction(idx, actionKey) {
+      if (!appState.classes[idx]) return;
+      appState.classes[idx].action = actionKey;
+      addLog(`conn`, `Cập nhật ánh xạ: nhãn "${appState.classes[idx].name}" → ${ACTION_CATALOG[actionKey].label}.`);
+      saveState();
+    }
+
+    function addCustomLabel() {
+      const input = document.getElementById(`new-label-input`);
+      if (!input) return;
+      const name = input.value.trim();
+      if (!name) return;
+
+      const palette = [`var(--data-1)`, `var(--data-2)`, `var(--data-3)`, `var(--data-4)`];
+      appState.classes.push({
+        id: `custom_${Date.now()}`,
+        name,
+        color: palette[appState.classes.length % palette.length],
+        action: `none`
+      });
+      probabilities.push(0.02);
+      input.value = ``;
+      renderTriggers();
+      renderClassList();
+      addLog(`conn`, `Đã thêm nhãn tùy chỉnh "${name}".`);
+      saveState();
+    }
+
+    function removeClass(idx) {
+      if (appState.classes.length <= 2) return;
+      const removed = appState.classes.splice(idx, 1)[0];
+      probabilities.splice(idx, 1);
+      if (appState.activeTriggerIdx >= appState.classes.length) appState.activeTriggerIdx = 0;
+      renderTriggers();
+      renderClassList();
+      if (removed) addLog(`conn`, `Đã xóa nhãn "${removed.name}".`);
+      saveState();
+    }
+
+    function syncThresholdFromSlider(val) {
+      const num = Math.max(50, Math.min(98, Number(val) || 80));
+      appState.threshold = num;
+      const numInput = document.getElementById(`input-threshold`);
+      if (numInput) numInput.value = num;
+      updateThresholdMarkers();
+      scheduleSaveState();
+    }
+
+    function syncThresholdFromNumber(val) {
+      const num = Math.max(50, Math.min(98, Number(val) || 80));
+      appState.threshold = num;
+      const slider = document.getElementById(`slider-threshold`);
+      if (slider) slider.value = num;
+      updateThresholdMarkers();
+      scheduleSaveState();
+    }
+
+    function updateThresholdMarkers() {
+      document.querySelectorAll(`.prob-threshold-line`).forEach((el) => {
+        el.style.left = `${appState.threshold}%`;
+      });
+    }
+
+    function setDebounceMs(val) {
+      appState.debounceMs = Number(val) || 0;
+      candidateClassId = null;
+      candidateStartTs = 0;
+      saveState();
+    }
+
+    function getCssColor(varExpr) {
+      const match = varExpr.match(/var\((--[^)]+)\)/);
+      const prop = match ? match[1] : varExpr;
+      return getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
+    }
+
+    function stepProbabilities(now) {
+      const n = appState.classes.length;
+      if (n === 0) return;
+      while (probabilities.length < n) probabilities.push(0.02);
+
+      // If live mode with real TM model is active, probabilities are updated by real inference
+      const usingRealModel = appState.inputSource === `live` && loadedRealModel && loadedRealModel.type === appState.modelType;
+      if (usingRealModel && (appState.modelType === `image` || appState.modelType === `pose`)) {
+        runRealFrameInference(now);
+        return;
+      }
+      if (usingRealModel && appState.modelType === `audio`) {
+        return;
+      }
+
+      // Simulation path
+      let targetIdx = Math.min(appState.activeTriggerIdx, n - 1);
+      if (appState.inputSource === `live` && appState.modelType === `audio` && analyserNode && freqData) {
+        analyserNode.getByteFrequencyData(freqData);
+        let sum = 0;
+        for (let i = 0; i < freqData.length; i++) sum += freqData[i];
+        const energy = sum / (freqData.length * 255);
+        targetIdx = energy < 0.08 ? n - 1 : 0;
+      }
+
+      const targets = new Array(n).fill(0);
+      const primaryTarget = 0.90 + Math.sin(now * 0.004) * 0.04;
+      const remainder = Math.max(0.02, 1 - primaryTarget);
+      for (let i = 0; i < n; i++) {
+        if (i === targetIdx) targets[i] = primaryTarget;
+        else {
+          const jitter = (Math.sin(now * 0.005 + i * 2.1) + 1) * 0.5;
+          targets[i] = (remainder / Math.max(1, n - 1)) * (0.65 + jitter * 0.7);
+        }
+      }
+      const tSum = targets.reduce((a, b) => a + b, 0) || 1;
+      for (let i = 0; i < n; i++) {
+        probabilities[i] = probabilities[i] + ((targets[i] / tSum) - probabilities[i]) * 0.18;
+      }
+    }
+
+    function evaluateAiTrigger(now) {
+      if (!appState.inferenceRunning || appState.classes.length === 0) return;
+
+      let topIdx = 0;
+      let topProb = probabilities[0] || 0;
+      for (let i = 1; i < probabilities.length; i++) {
+        if (probabilities[i] > topProb) {
+          topProb = probabilities[i];
+          topIdx = i;
+        }
+      }
+
+      const topClass = appState.classes[topIdx];
+      const topPct = Math.round(topProb * 100);
+      const hudActive = document.getElementById(`hud-active-class`);
+      if (hudActive) {
+        hudActive.innerHTML = `Dự đoán nổi bật: <strong>${escapeHtml(topClass.name)} (${topPct}%)</strong>`;
+      }
+
+      appState.classes.forEach((cls, idx) => {
+        const pct = Math.round((probabilities[idx] || 0) * 100);
+        const pctEl = document.getElementById(`class-pct-${idx}`);
+        const fillEl = document.getElementById(`class-fill-${idx}`);
+        const rowEl = document.getElementById(`class-row-${idx}`);
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (rowEl) rowEl.classList.toggle(`is-triggered`, idx === topIdx && pct >= appState.threshold);
+      });
+
+      const stabBar = document.getElementById(`stability-bar`);
+      const stabPct = document.getElementById(`stability-pct`);
+      const stabText = document.getElementById(`stability-text`);
+      const chip = document.getElementById(`trigger-cooldown-chip`);
+
+      if (topPct >= appState.threshold && topClass.action !== `none`) {
+        if (candidateClassId !== topClass.id) {
+          candidateClassId = topClass.id;
+          candidateStartTs = now;
+        }
+        const elapsed = now - candidateStartTs;
+        const need = Math.max(1, appState.debounceMs);
+        const ratio = appState.debounceMs === 0 ? 1 : Math.min(1, elapsed / need);
+        const ratioPct = Math.round(ratio * 100);
+
+        if (stabBar) {
+          stabBar.style.width = `${ratioPct}%`;
+          stabBar.style.backgroundColor = ratio >= 1 ? `var(--positive)` : `var(--primary)`;
+        }
+        if (stabPct) stabPct.textContent = `${ratioPct}%`;
+        if (stabText) stabText.textContent = `Đang giữ ổn định nhãn "${topClass.name}"…`;
+
+        if (ratio >= 1) {
+          const dispatchKey = `${topClass.id}:${topClass.action}`;
+          if (dispatchKey !== lastDispatchedKey || now - lastDispatchTs > 3500) {
+            lastDispatchedKey = dispatchKey;
+            lastDispatchTs = now;
+            executeHardwareAction(topClass.action, `AI nhận diện "${topClass.name}" (${topPct}%)`);
+          }
+          if (chip) {
+            chip.className = `chip is-positive`;
+            chip.textContent = `Đã kích hoạt: ${ACTION_CATALOG[topClass.action].cmd}`;
+          }
+        } else if (chip) {
+          chip.className = `chip`;
+          chip.textContent = `Đang xác nhận…`;
+        }
+      } else {
+        candidateClassId = null;
+        candidateStartTs = 0;
+        if (stabBar) stabBar.style.width = `0%`;
+        if (stabPct) stabPct.textContent = `0%`;
+        if (stabText) {
+          stabText.textContent = topClass.action === `none`
+            ? `Nhãn "${topClass.name}" đang gán "Không hành động".`
+            : `Chưa đạt ngưỡng ${appState.threshold}% (hiện tại ${topPct}%).`;
+        }
+        if (chip) {
+          chip.className = `chip is-neutral`;
+          chip.textContent = `Chờ đạt ngưỡng`;
+        }
+      }
+    }
+
+    function drawPreviewCanvas(now) {
+      const canvas = document.getElementById(`preview-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const bg = getCssColor(`--canvas-bg`);
+      const grid = getCssColor(`--canvas-grid`);
+      const ink = getCssColor(`--canvas-ink`);
+      const muted = getCssColor(`--canvas-muted`);
+      const joint = getCssColor(`--pose-joint`);
+      const limb = getCssColor(`--pose-limb`);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+      for (let gx = 40; gx < w; gx += 40) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 40; gy < h; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const video = document.getElementById(`live-video`);
+      const hasVideo = appState.inputSource === `live` && mediaStream && video && video.readyState >= 2 && appState.modelType !== `audio`;
+
+      if (hasVideo) {
+        ctx.save();
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, w, h);
+        ctx.restore();
+      }
+
+      const trig = appState.activeTriggerIdx;
+
+      if (appState.modelType === `image`) {
+        if (!hasVideo) {
+          const cx = w / 2;
+          const cy = h / 2 + 10;
+          if (trig === 2) {
+            ctx.fillStyle = muted;
+            ctx.font = `500 15px Inter, sans-serif`;
+            ctx.textAlign = `center`;
+            ctx.fillText(`Khung hình nền trống — Không có đối tượng trước camera`, cx, cy);
+          } else {
+            const warnColor = getCssColor(`--lamp-core`);
+            const faceColor = trig === 0 ? limb : warnColor;
+            ctx.strokeStyle = faceColor;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, cy - 28, 42, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, cy + 56, 62, Math.PI * 1.12, Math.PI * 1.88);
+            ctx.stroke();
+
+            const bx = cx - 86, by = cy - 92, bw = 172, bh = 184;
+            ctx.strokeStyle = trig === 0 ? joint : warnColor;
+            ctx.lineWidth = 3;
+            const cLen = 22;
+            [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]].forEach(([px, py, dx, dy]) => {
+              ctx.beginPath();
+              ctx.moveTo(px + dx * cLen, py);
+              ctx.lineTo(px, py);
+              ctx.lineTo(px, py + dy * cLen);
+              ctx.stroke();
+            });
+            ctx.fillStyle = ink;
+            ctx.font = `600 13px "JetBrains Mono", monospace`;
+            ctx.textAlign = `center`;
+            ctx.fillText(trig === 0 ? `ID: HOC_SINH_HOP_LE` : `CANH_BAO: NGUOI_LA`, cx, by - 12);
+          }
+        } else {
+          ctx.strokeStyle = joint;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(w / 2 - 90, h / 2 - 90, 180, 180);
+        }
+      } else if (appState.modelType === `audio`) {
+        const bands = 24;
+        const barW = (w - 120) / bands;
+        const baseY = h * 0.68;
+
+        for (let i = 0; i < bands; i++) {
+          let amp = 0.12;
+          if (appState.inputSource === `live` && analyserNode && freqData) {
+            analyserNode.getByteFrequencyData(freqData);
+            amp = (freqData[i % freqData.length] || 0) / 255;
+          } else {
+            const voiceBoost = trig === 4 ? 0.12 : 0.72;
+            const wave = Math.abs(Math.sin(now * 0.008 + i * 0.55 + trig)) * Math.cos(i * 0.12);
+            amp = Math.max(0.08, Math.min(0.95, 0.12 + Math.abs(wave) * voiceBoost));
+          }
+          const bh = amp * 135;
+          ctx.fillStyle = amp > 0.55 ? joint : limb;
+          ctx.beginPath();
+          ctx.roundRect(60 + i * barW + 3, baseY - bh, barW - 6, bh, 4);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = muted;
+        ctx.font = `500 13px "JetBrains Mono", monospace`;
+        ctx.textAlign = `center`;
+        const statusStr = appState.inputSource === `live`
+          ? `MICRO TRỰC TIẾP · Cửa sổ phân tích 2.0 giây`
+          : `MÔ PHỎNG ÂM THANH · Mẫu #${trig + 1}`;
+        ctx.fillText(statusStr, w / 2, h * 0.84);
+      } else if (appState.modelType === `pose`) {
+        if (hasVideo && Array.isArray(realPoseKeypoints)) {
+          realPoseKeypoints.forEach((kp) => {
+            if ((kp.score || 0) > 0.35 && kp.position) {
+              const px = w - kp.position.x * (w / (video.videoWidth || w));
+              const py = kp.position.y * (h / (video.videoHeight || h));
+              ctx.fillStyle = joint;
+              ctx.beginPath();
+              ctx.arc(px, py, 6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        } else if (!hasVideo) {
+          const cx = w / 2;
+          const cy = h * 0.52;
+          const sway = Math.sin(now * 0.004) * 5;
+          const head = [cx, cy - 88];
+          const neck = [cx, cy - 58];
+          const lSh = [cx - 40, cy - 52];
+          const rSh = [cx + 40, cy - 52];
+          const hipL = [cx - 24, cy + 28];
+          const hipR = [cx + 24, cy + 28];
+          const kneeL = [cx - 28, cy + 84];
+          const kneeR = [cx + 28, cy + 84];
+          let lElb = [cx - 64, cy - 12];
+          let lWri = [cx - 60, cy + 26];
+          let rElb = [cx + 64, cy - 12];
+          let rWri = [cx + 60, cy + 26];
+
+          if (trig === 0) {
+            rElb = [cx + 72, cy - 78];
+            rWri = [cx + 64 + sway, cy - 124];
+          } else if (trig === 1) {
+            lElb = [cx - 72, cy - 82];
+            lWri = [cx - 98 - sway, cy - 124];
+            rElb = [cx + 72, cy - 82];
+            rWri = [cx + 98 + sway, cy - 124];
+          } else {
+            lElb = [cx - 52, cy - 8];
+            lWri = [cx - 10, cy - 14];
+            rElb = [cx + 52, cy - 8];
+            rWri = [cx + 10, cy - 14];
+          }
+
+          const bones = [
+            [head, neck], [lSh, rSh], [lSh, hipL], [rSh, hipR], [hipL, hipR],
+            [hipL, kneeL], [hipR, kneeR],
+            [lSh, lElb], [lElb, lWri], [rSh, rElb], [rElb, rWri]
+          ];
+          ctx.strokeStyle = limb;
+          ctx.lineWidth = 4;
+          ctx.lineCap = `round`;
+          bones.forEach(([a, b]) => {
+            ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          });
+          const headColor = getCssColor(`--lamp-glow`);
+          [head, neck, lSh, rSh, lElb, lWri, rElb, rWri, hipL, hipR, kneeL, kneeR].forEach((pt, idx) => {
+            ctx.fillStyle = idx === 0 ? headColor : joint;
+            ctx.beginPath(); ctx.arc(pt[0], pt[1], idx === 0 ? 11 : 6, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+      }
+
+      const modePill = document.getElementById(`hud-mode-pill`);
+      if (modePill) {
+        const realTag = loadedRealModel && loadedRealModel.type === appState.modelType ? `TF.JS THẬT` : `MÔ PHỎNG`;
+        modePill.textContent = `${appState.modelType.toUpperCase()} · ${appState.inputSource === `live` ? realTag : `MÔ PHỎNG`}`;
+      }
+    }
+
+    function mainLoop(now) {
+      if (appState.inferenceRunning) {
+        stepProbabilities(now);
+        evaluateAiTrigger(now);
+      }
+      drawPreviewCanvas(now);
+
+      if (lastFrameTs) {
+        const dt = Math.max(1, now - lastFrameTs);
+        const fps = Math.min(60, Math.round(1000 / dt));
+        if (Math.floor(now / 400) !== Math.floor(lastFrameTs / 400)) {
+          const fpsPill = document.getElementById(`hud-fps-pill`);
+          if (fpsPill) fpsPill.textContent = `${fps} FPS · ${Math.round(dt)} ms`;
+        }
+      }
+      lastFrameTs = now;
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    // =========================================================================
+    // Kết nối phần cứng & Điều khiển thiết bị
+    // =========================================================================
+    function setConnectionMode(mode) {
+      appState.connMode = mode;
+      const tabS = document.getElementById(`conn-tab-serial`);
+      const tabW = document.getElementById(`conn-tab-wifi`);
+      const panelS = document.getElementById(`panel-serial`);
+      const panelW = document.getElementById(`panel-wifi`);
+      if (tabS) tabS.classList.toggle(`is-active`, mode === `serial`);
+      if (tabW) tabW.classList.toggle(`is-active`, mode === `wifi`);
+      if (panelS) panelS.classList.toggle(`is-hidden`, mode !== `serial`);
+      if (panelW) panelW.classList.toggle(`is-hidden`, mode !== `wifi`);
+      updateConnStatusBadge();
+      saveState();
+    }
+
+    function updateConnStatusBadge() {
+      const badge = document.getElementById(`conn-status-badge`);
+      if (!badge) return;
+      if (appState.connMode === `serial`) {
+        if (serialPort && serialWriter) {
+          badge.className = `chip is-positive`;
+          badge.textContent = `USB Serial thật đã kết nối`;
+        } else if (virtualSerialConnected) {
+          badge.className = `chip is-warning`;
+          badge.textContent = `Đang ở chế độ Mô phỏng USB`;
+        } else {
+          badge.className = `chip is-neutral`;
+          badge.textContent = `Chưa kết nối USB`;
+        }
+      } else {
+        if (appState.wifiSimMode) {
+          badge.className = `chip is-warning`;
+          badge.textContent = `Mô phỏng Wi-Fi (${appState.wifiIp})`;
+        } else {
+          badge.className = `chip is-positive`;
+          badge.textContent = `Sẵn sàng HTTP LAN (${appState.wifiIp})`;
+        }
+      }
+    }
+
+    async function connectWebSerial() {
+      const note = document.getElementById(`serial-status-note`);
+      if (!(`serial` in navigator)) {
+        if (note) {
+          note.className = `inline-msg is-error`;
+          note.textContent = `Trình duyệt hoặc khung nhúng hiện tại chưa bật Web Serial API (cần Chrome/Edge trên máy tính). Hệ thống đang giữ cổng USB mô phỏng.`;
+        }
+        addLog(`warn`, `Trình duyệt không hỗ trợ Web Serial API; sử dụng cổng USB mô phỏng.`);
+        return;
+      }
+
+      try {
+        const baud = Number(document.getElementById(`serial-baud`)?.value || 115200);
+        serialPort = await navigator.serial.requestPort();
+        await serialPort.open({ baudRate: baud });
+        const textEncoder = new TextEncoderStream();
+        textEncoder.readable.pipeTo(serialPort.writable).catch(() => {});
+        serialWriter = textEncoder.writable.getWriter();
+        virtualSerialConnected = false;
+
+        if (note) {
+          note.className = `inline-msg is-success`;
+          note.textContent = `Đã kết nối cổng USB Serial thực tế ở tốc độ ${baud} bps!`;
+        }
+        updateConnStatusBadge();
+        addLog(`conn`, `Đã mở cổng USB Serial thực tế (${baud} bps).`);
+      } catch (err) {
+        if (note) {
+          note.className = `inline-msg is-error`;
+          note.textContent = `Chưa chọn được cổng COM/USB hoặc bị từ chối quyền. Bạn có thể dùng Cổng USB mô phỏng để thực hành.`;
+        }
+        addLog(`warn`, `Không thể mở cổng USB Serial (${err.message || `đã hủy`}).`);
+      }
+    }
+
+    function toggleVirtualSerial() {
+      virtualSerialConnected = !virtualSerialConnected;
+      const btn = document.getElementById(`btn-serial-sim`);
+      const note = document.getElementById(`serial-status-note`);
+      if (btn) btn.textContent = virtualSerialConnected ? `Tắt cổng USB mô phỏng` : `Bật cổng USB mô phỏng`;
+      if (note) {
+        note.className = virtualSerialConnected ? `inline-msg is-success` : `inline-msg`;
+        note.textContent = virtualSerialConnected
+          ? `Cổng USB mô phỏng đang hoạt động — mọi lệnh AI đều ghi nhận và chạy mô phỏng phần cứng.`
+          : `Đã tắt cổng USB mô phỏng.`;
+      }
+      updateConnStatusBadge();
+      addLog(`conn`, virtualSerialConnected ? `Đã bật cổng USB mô phỏng.` : `Đã tắt cổng USB mô phỏng.`);
+    }
+
+    function onWifiModeToggle() {
+      const ws = document.getElementById(`wifi-sim-mode`);
+      appState.wifiSimMode = ws ? ws.checked : true;
+      updateConnStatusBadge();
+      saveState();
+      addLog(`conn`, appState.wifiSimMode ? `Chuyển Wi-Fi sang chế độ Mô phỏng nội bộ.` : `Chuyển Wi-Fi sang chế độ gửi HTTP thực tế.`);
+    }
+
+    async function testWifiConnection() {
+      const ip = (document.getElementById(`wifi-ip`)?.value || ``).trim();
+      const proto = document.getElementById(`wifi-protocol`)?.value || `http`;
+      const note = document.getElementById(`wifi-status-note`);
+      if (!ip) return;
+      appState.wifiIp = ip;
+      appState.wifiProtocol = proto;
+
+      if (appState.wifiSimMode) {
+        if (note) {
+          note.className = `inline-msg is-success`;
+          note.textContent = `Ping mô phỏng thành công tới ${ip} (độ trễ 14 ms · HTTP 200 OK).`;
+        }
+        addLog(`conn`, `Kiểm tra kết nối Wi-Fi mô phỏng tới ${ip} thành công (14 ms).`);
+        return;
+      }
+
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 2500);
+        const resp = await fetch(`${proto}://${ip}/cmd?action=PING`, { method: `GET`, signal: ctrl.signal });
+        clearTimeout(tid);
+        if (note) {
+          note.className = `inline-msg is-success`;
+          note.textContent = `Thiết bị ${ip} phản hồi HTTP ${resp.status}!`;
+        }
+        addLog(`conn`, `Thiết bị LAN ${ip} phản hồi HTTP ${resp.status}.`);
+      } catch (err) {
+        if (note) {
+          note.className = `inline-msg is-error`;
+          note.textContent = `Không kết nối được tới ${ip} (kiểm tra mạng LAN hoặc HTTPS/CORS).`;
+        }
+        addLog(`warn`, `Gửi PING tới ${ip} không phản hồi (${err.name || `CORS/Network`}).`);
+      }
+    }
+
+    async function transmitCommandToHardware(cmd, reasonText) {
+      const lastTx = document.getElementById(`last-tx-pill`);
+      if (appState.connMode === `serial`) {
+        const board = document.getElementById(`serial-board`)?.value || `esp32`;
+        const baud = document.getElementById(`serial-baud`)?.value || `115200`;
+        if (serialWriter) {
+          try {
+            await serialWriter.write(`${cmd}\n`);
+            if (lastTx) lastTx.textContent = `Lệnh cuối: ${cmd} → USB Serial thật`;
+            addLog(`ai`, `${reasonText} → Gửi qua USB Serial (${board.toUpperCase()}, ${baud} bps):`, cmd);
+            return;
+          } catch (err) {
+            addLog(`err`, `Lỗi ghi ra cổng USB Serial: ${err.message || `mất kết nối`}.`);
+          }
+        }
+        if (virtualSerialConnected) {
+          if (lastTx) lastTx.textContent = `Lệnh cuối: ${cmd} → USB Mô phỏng`;
+          addLog(`ai`, `${reasonText} → Gửi qua USB Serial mô phỏng (${board.toUpperCase()}):`, cmd);
+        } else {
+          addLog(`warn`, `${reasonText} nhưng cổng USB chưa kết nối; chưa thể gửi`, cmd);
+        }
+      } else {
+        const ip = appState.wifiIp || `192.168.1.105:8080`;
+        const method = appState.wifiMethod || `GET`;
+        const proto = appState.wifiProtocol || `http`;
+        if (appState.wifiSimMode) {
+          if (lastTx) lastTx.textContent = `Lệnh cuối: ${cmd} → Wi-Fi Mô phỏng`;
+          addLog(`ai`, `${reasonText} → Gửi ${method} (Mô phỏng LAN) tới ${ip}:`, cmd);
+        } else {
+          const url = method === `GET`
+            ? `${proto}://${ip}/cmd?action=${encodeURIComponent(cmd)}`
+            : `${proto}://${ip}/api/control`;
+          const opts = method === `GET`
+            ? { method: `GET` }
+            : { method: `POST`, headers: { 'Content-Type': `application/json` }, body: JSON.stringify({ action: cmd }) };
+          try {
+            await fetch(url, opts);
+            if (lastTx) lastTx.textContent = `Lệnh cuối: ${cmd} → HTTP ${ip}`;
+            addLog(`ai`, `${reasonText} → Đã gửi HTTP ${method} tới ${ip}:`, cmd);
+          } catch (err) {
+            if (lastTx) lastTx.textContent = `Lệnh cuối: ${cmd} (Mô phỏng dự phòng)`;
+            addLog(`warn`, `${reasonText} → Không gọi được HTTP LAN tới ${ip}; đã cập nhật mô phỏng:`, cmd);
+          }
+        }
+      }
+    }
+
+    function executeHardwareAction(actionKey, reasonText) {
+      const act = ACTION_CATALOG[actionKey];
+      if (!act || !act.cmd || !act.apply) return;
+      act.apply(appState.hw);
+      renderHardwareVisuals();
+      transmitCommandToHardware(act.cmd, reasonText);
+      scheduleSaveState();
+    }
+
+    function manualToggleDevice(device) {
+      let actionKey = `none`;
+      if (device === `door`) actionKey = appState.hw.door ? `door_close` : `door_open`;
+      else if (device === `light`) actionKey = appState.hw.light ? `light_off` : `light_on`;
+      else if (device === `relay`) actionKey = appState.hw.relay ? `relay_off` : `relay_on`;
+      executeHardwareAction(actionKey, `Điều khiển thủ công`);
+    }
+
+    function renderHardwareVisuals() {
+      const { door, light, relay } = appState.hw;
+      const svgDoor = document.getElementById(`svg-door-leaf`);
+      if (svgDoor) svgDoor.classList.toggle(`is-open`, door);
+
+      const svgCone = document.getElementById(`svg-lamp-cone`);
+      const svgBulb = document.getElementById(`svg-lamp-bulb`);
+      if (svgCone) svgCone.setAttribute(`opacity`, light ? `0.42` : `0`);
+      if (svgBulb) svgBulb.setAttribute(`fill`, light ? `var(--lamp-core)` : `var(--lamp-off)`);
+
+      const svgRelayLed = document.getElementById(`svg-relay-led`);
+      const svgRelayArm = document.getElementById(`svg-relay-arm`);
+      const svgFan = document.getElementById(`svg-fan-rotor`);
+      if (svgRelayLed) svgRelayLed.setAttribute(`fill`, relay ? `var(--positive)` : `var(--outline)`);
+      if (svgRelayArm) svgRelayArm.setAttribute(`y2`, relay ? `88` : `76`);
+      if (svgFan) svgFan.classList.toggle(`is-spinning`, relay);
+
+      const cardDoor = document.getElementById(`card-door`);
+      const stDoor = document.getElementById(`state-door`);
+      const angDoor = document.getElementById(`door-angle-text`);
+      const btnDoor = document.getElementById(`btn-manual-door`);
+      if (cardDoor) cardDoor.classList.toggle(`is-on`, door);
+      if (stDoor) stDoor.textContent = door ? `ĐANG MỞ` : `ĐANG ĐÓNG`;
+      if (angDoor) angDoor.textContent = door ? `Góc Servo: 90°` : `Góc Servo: 0°`;
+      if (btnDoor) btnDoor.textContent = door ? `Đóng cửa` : `Mở cửa`;
+
+      const cardLight = document.getElementById(`card-light`);
+      const stLight = document.getElementById(`state-light`);
+      const btnLight = document.getElementById(`btn-manual-light`);
+      if (cardLight) cardLight.classList.toggle(`is-on`, light);
+      if (stLight) stLight.textContent = light ? `ĐANG BẬT` : `ĐANG TẮT`;
+      if (btnLight) btnLight.textContent = light ? `Tắt đèn` : `Bật đèn`;
+
+      const cardRelay = document.getElementById(`card-relay`);
+      const stRelay = document.getElementById(`state-relay`);
+      const btnRelay = document.getElementById(`btn-manual-relay`);
+      if (cardRelay) cardRelay.classList.toggle(`is-on`, relay);
+      if (stRelay) stRelay.textContent = relay ? `KÍCH HOẠT` : `ĐANG NGẮT`;
+      if (btnRelay) btnRelay.textContent = relay ? `Ngắt Rơ-le` : `Kích hoạt`;
+    }
+
+    function resetHardwareWithConfirm(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấn lần nữa để đặt lại`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Đặt lại phần cứng`;
+          }
+        }, 3000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Đặt lại phần cứng`;
+      executeHardwareAction(`all_off`, `Đặt lại toàn bộ thiết bị`);
+    }
+
+    function setLogFilter(filter) {
+      appState.logFilter = filter;
+      [`all`, `ai`, `conn`, `warn`].forEach((f) => {
+        const el = document.getElementById(`log-filter-${f}`);
+        if (el) el.classList.toggle(`is-active`, f === filter);
+      });
+      renderLogs();
+      saveState();
+    }
+
+    function clearLogWithConfirm(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Xác nhận xóa?`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Xóa nhật ký`;
+          }
+        }, 3000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Xóa nhật ký`;
+      appState.logs = [];
+      renderLogs();
+      saveState();
+    }
+
+    function exportLogCsv() {
+      const header = `Thoi_gian,Loai,Noi_dung,Lenh_phan_cung\n`;
+      const rows = appState.logs.map((l) =>
+        `"${l.time}","${l.tag}","${String(l.text).replace(/"/g, `""`)}","${l.cmd || ``}"`
+      ).join(`\n`);
+      const csv = `\uFEFF` + header + rows;
+      const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+      const a = document.createElement(`a`);
+      a.href = URL.createObjectURL(blob);
+      a.download = `nhat-ky-teachable-machine-hw.csv`;
+      a.click();
+      addLog(`conn`, `Đã xuất tệp nhật ký CSV (${appState.logs.length} dòng).`);
+    }
+
+    function selectCodeTab(tab) {
+      if (!CODE_SNIPPETS[tab]) return;
+      appState.codeTab = tab;
+      [`esp32-serial`, `microbit`, `esp32-wifi`, `orangepi`].forEach((t) => {
+        const el = document.getElementById(`code-tab-${t}`);
+        if (el) el.classList.toggle(`is-active`, t === tab);
+      });
+      const codeEl = document.getElementById(`code-snippet`);
+      if (codeEl) codeEl.textContent = CODE_SNIPPETS[tab];
+      saveState();
+    }
+
+    async function copyCodeSnippet() {
+      const codeEl = document.getElementById(`code-snippet`);
+      const msg = document.getElementById(`copy-feedback-msg`);
+      if (!codeEl) return;
+      try {
+        await navigator.clipboard.writeText(codeEl.textContent || ``);
+        if (msg) {
+          msg.className = `inline-msg is-success`;
+          msg.textContent = `Đã sao chép mã nguồn vào bộ nhớ tạm!`;
+        }
+      } catch (err) {
+        if (msg) {
+          msg.className = `inline-msg is-error`;
+          msg.textContent = `Trình duyệt chặn sao chép tự động — hãy bôi đen và nhấn Ctrl+C.`;
+        }
+      }
+    }
+
+    async function initApp() {
+      const urlInput = document.getElementById(`tm-url-input`);
+      if (urlInput) urlInput.value = appState.modelUrl;
+
+      probabilities = appState.classes.map((_, i) => (i === appState.activeTriggerIdx ? 0.88 : 0.04));
+      setConnectionMode(appState.connMode);
+      renderTriggers();
+      renderClassList();
+      renderHardwareVisuals();
+      selectCodeTab(appState.codeTab);
+      setLogFilter(appState.logFilter);
+
+      if (appState.logs.length === 0) {
+        addLog(`conn`, `Trạm trung gian Teachable Machine & Phần cứng đã sẵn sàng.`);
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
